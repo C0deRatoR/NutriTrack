@@ -30,65 +30,75 @@ router.get('/search', auth, async (req, res) => {
  * GET /api/v1/meals/today
  * Get today's logged meals and totals
  */
-router.get('/today', auth, (req, res) => {
-  const meals = getTodayMeals(req.uid);
-  const totals = meals.reduce(
-    (acc, m) => ({
-      calories: acc.calories + (m.calories || 0),
-      protein: acc.protein + (m.protein || 0),
-      carbs: acc.carbs + (m.carbs || 0),
-      fat: acc.fat + (m.fat || 0),
-    }),
-    { calories: 0, protein: 0, carbs: 0, fat: 0 }
-  );
-  res.json({ meals, totals });
+router.get('/today', auth, async (req, res) => {
+  try {
+    const meals = await getTodayMeals(req.uid);
+    const totals = meals.reduce(
+      (acc, m) => ({
+        calories: acc.calories + (m.calories || 0),
+        protein: acc.protein + (m.protein || 0),
+        carbs: acc.carbs + (m.carbs || 0),
+        fat: acc.fat + (m.fat || 0),
+      }),
+      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+    );
+    res.json({ meals, totals });
+  } catch (err) {
+    console.error('Fetch today meals error:', err);
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to fetch today\'s meals' } });
+  }
 });
 
 /**
  * POST /api/v1/meals/log
  * Log a new meal entry
  */
-router.post('/log', auth, (req, res) => {
-  const { foodName, quantity, servingUnit, mealType, date, calories, protein, carbs, fat } = req.body;
+router.post('/log', auth, async (req, res) => {
+  try {
+    const { foodName, quantity, servingUnit, mealType, date, calories, protein, carbs, fat } = req.body;
 
-  if (!foodName) {
-    return res.status(400).json({
-      error: { code: 'VALIDATION_ERROR', message: 'foodName is required', field: 'foodName' },
+    if (!foodName) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'foodName is required', field: 'foodName' },
+      });
+    }
+    if (!quantity || quantity <= 0) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'quantity must be a positive number', field: 'quantity' },
+      });
+    }
+
+    const meal = await logMeal(req.uid, {
+      foodName,
+      quantity: Number(quantity),
+      servingUnit: servingUnit || 'serving',
+      mealType: mealType || 'snack',
+      date: date || new Date().toISOString().split('T')[0],
+      calories: Number(calories) || 0,
+      protein: Number(protein) || 0,
+      carbs: Number(carbs) || 0,
+      fat: Number(fat) || 0,
     });
-  }
-  if (!quantity || quantity <= 0) {
-    return res.status(400).json({
-      error: { code: 'VALIDATION_ERROR', message: 'quantity must be a positive number', field: 'quantity' },
-    });
-  }
 
-  const meal = logMeal(req.uid, {
-    foodName,
-    quantity: Number(quantity),
-    servingUnit: servingUnit || 'serving',
-    mealType: mealType || 'snack',
-    date,
-    calories: Number(calories) || 0,
-    protein: Number(protein) || 0,
-    carbs: Number(carbs) || 0,
-    fat: Number(fat) || 0,
-  });
-
-  res.json({ success: true, mealLogId: meal.id });
+    res.json({ success: true, mealLogId: meal.id });
+  } catch (err) {
+    console.error('Log meal error:', err);
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to log meal' } });
+  }
 });
 
 /**
  * DELETE /api/v1/meals/:mealLogId
  * Delete a meal entry
  */
-router.delete('/:mealLogId', auth, (req, res) => {
-  const deleted = deleteMeal(req.uid, req.params.mealLogId);
-  if (!deleted) {
-    return res.status(404).json({
-      error: { code: 'NOT_FOUND', message: 'Meal log entry not found' },
-    });
+router.delete('/:mealLogId', auth, async (req, res) => {
+  try {
+    await deleteMeal(req.uid, req.params.mealLogId);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete meal error:', err);
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to delete meal' } });
   }
-  res.json({ success: true });
 });
 
 module.exports = router;

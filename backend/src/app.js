@@ -40,7 +40,12 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // ── Body Parsing ──
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+
+// ── Root Redirect ──
+app.get('/', (req, res) => {
+  res.redirect(process.env.ALLOWED_ORIGIN || 'http://localhost:5173');
+});
 
 // ── Health Check ──
 app.get('/api/v1/health', (req, res) => {

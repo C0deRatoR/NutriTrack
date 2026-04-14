@@ -10,8 +10,8 @@ const { getMealSuggestion } = require('../services/vertexService');
  */
 router.get('/', auth, async (req, res) => {
   try {
-    const meals = getTodayMeals(req.uid);
-    const goals = getGoals(req.uid) || {
+    const meals = await getTodayMeals(req.uid);
+    const goals = await getGoals(req.uid) || {
       dailyCalorieTarget: 2000,
       proteinTarget: 100,
       carbsTarget: 250,

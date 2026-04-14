@@ -69,7 +69,7 @@ export default function Layout() {
           ))}
         </div>
         <p className="text-on-surface/40 font-label text-xs uppercase tracking-widest">
-          © 2024 NutriTrack Editorial. All rights reserved.
+          © {new Date().getFullYear()} NutriTrack Editorial. All rights reserved.
         </p>
       </footer>
 

@@ -1,43 +1,49 @@
 /**
  * Vertex AI / Gemini Service — AI Meal Suggestions
- * Stubbed with mock responses until GCP credentials are provided.
+ * Now uses the real @google-cloud/vertexai SDK.
  */
+
+const { VertexAI } = require('@google-cloud/vertexai');
 
 /**
  * Generate a meal suggestion based on current intake vs goals
- * @param {object} todayTotals - { calories, protein, carbs, fat }
- * @param {object} goals - { dailyCalorieTarget, proteinTarget, carbsTarget, fatTarget }
- * @returns {Promise<string>} Suggestion text
  */
 async function getMealSuggestion(todayTotals, goals) {
   const projectId = process.env.VERTEX_AI_PROJECT_ID;
-  const location = process.env.VERTEX_AI_LOCATION;
+  const location = process.env.VERTEX_AI_LOCATION || 'us-central1';
 
-  // If Vertex AI is not configured, return a smart mock suggestion
-  if (!projectId || !location) {
+  // Fallback to mock if not configured
+  if (!projectId) {
+    console.warn('VERTEX_AI_PROJECT_ID not set, using mock suggestions.');
     return generateMockSuggestion(todayTotals, goals);
   }
 
-  // When GCP is configured, this will use the Vertex AI Gemini API:
-  // const { VertexAI } = require('@google-cloud/vertexai');
-  // const vertex = new VertexAI({ project: projectId, location });
-  // const model = vertex.getGenerativeModel({ model: 'gemini-1.5-flash' });
-  // const prompt = buildPrompt(todayTotals, goals);
-  // const result = await model.generateContent(prompt);
-  // return result.response.text();
+  try {
+    const vertex = new VertexAI({ project: projectId, location });
+    const model = vertex.getGenerativeModel({ 
+      model: 'gemini-1.5-flash',
+      generationConfig: { maxOutputTokens: 256, temperature: 0.7 }
+    });
 
-  return generateMockSuggestion(todayTotals, goals);
+    const prompt = buildPrompt(todayTotals, goals);
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    return response.candidates[0].content.parts[0].text.trim();
+  } catch (error) {
+    console.error('Vertex AI Error:', error);
+    return generateMockSuggestion(todayTotals, goals);
+  }
 }
 
-/**
- * Build the Gemini prompt from user data
- */
 function buildPrompt(totals, goals) {
-  return `The user has consumed ${totals.calories} calories today: ${totals.protein}g protein, ${totals.carbs}g carbs, ${totals.fat}g fat. Their daily goal is ${goals.dailyCalorieTarget} calories with ${goals.proteinTarget}g protein, ${goals.carbsTarget}g carbs, and ${goals.fatTarget}g fat. Suggest one healthy meal for their next eating occasion with approximate nutrition values. Keep it concise (3-4 sentences).`;
+  return `Act as a nutrition assistant. The user has consumed ${totals.calories} calories today: ${totals.protein}g protein, ${totals.carbs}g carbs, ${totals.fat}g fat. 
+Their daily goal is ${goals.dailyCalorieTarget} calories (${goals.proteinTarget}g protein, ${goals.carbsTarget}g carbs, ${goals.fatTarget}g fat). 
+Suggest one healthy meal for their next eating occasion that would help balance these macros. 
+Keep it concise (maximum 3 sentences). Include approximate nutrition values.`;
 }
 
 /**
- * Mock suggestion generator — contextually aware
+ * Fallback Mock Generator (stays for robustness)
  */
 function generateMockSuggestion(totals, goals) {
   const remaining = {
@@ -45,27 +51,15 @@ function generateMockSuggestion(totals, goals) {
     protein: goals.proteinTarget - totals.protein,
   };
 
-  const suggestions = [
-    {
-      condition: () => remaining.protein > 30,
-      text: `Consider a grilled chicken breast salad with quinoa and roasted vegetables. This would provide approximately 450 calories, 35g protein, 40g carbs, and 12g fat — helping you hit your protein target for the day.`,
-    },
-    {
-      condition: () => remaining.calories < 400,
-      text: `You're close to your calorie goal! Try a light Greek yogurt parfait with berries and a drizzle of honey. This provides around 180 calories, 15g protein, 25g carbs, and 3g fat — a satisfying end to your day.`,
-    },
-    {
-      condition: () => remaining.calories > 600,
-      text: `You have room for a hearty meal. A salmon fillet with sweet potato mash and steamed broccoli would be excellent — approximately 520 calories, 32g protein, 45g carbs, and 16g fat. Rich in omega-3s for brain health.`,
-    },
-    {
-      condition: () => true, // default
-      text: `A Mediterranean-style lentil soup with a side of whole grain bread would complement your intake perfectly. This provides approximately 380 calories, 18g protein, 55g carbs, and 8g fat — packed with fiber and micronutrients.`,
-    },
-  ];
+  if (remaining.protein > 30) {
+    return "Consider a grilled salmon fillet with steamed broccoli and brown rice. It's high in protein and healthy fats to help you reach your daily target.";
+  }
+  
+  if (remaining.calories < 300) {
+    return "You're nearly at your calorie goal. A light snack like small handful of almonds or a fresh apple would be perfect.";
+  }
 
-  const match = suggestions.find((s) => s.condition());
-  return match.text;
+  return "A Mediterranean quinoa bowl with chickpeas, spinach, and feta would be a balanced choice for your next meal.";
 }
 
 module.exports = { getMealSuggestion, buildPrompt };

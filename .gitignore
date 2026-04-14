@@ -28,6 +28,12 @@ Thumbs.db
 .firebase/
 firebase-debug.log
 
-# Docker (when added later)
-Dockerfile
+# Docker (compose not needed yet)
 docker-compose.yml
+
+# Stitch UI Design Assets (reference only)
+stitch_nutritrack/
+
+# Service account keys
+*-service-account-key.json
+service-account-key.json
