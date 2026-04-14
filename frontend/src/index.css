@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+/* ========================================
+   NutriTrack Design System — Verdant Core
+   "The Mindful Curator" aesthetic
+   ======================================== */
+
+@theme {
+  /* ── Primary ── */
+  --color-primary: #4c6647;
+  --color-primary-dim: #40593c;
+  --color-primary-container: #cdebc4;
+  --color-primary-fixed: #cdebc4;
+  --color-primary-fixed-dim: #bfddb6;
+  --color-on-primary: #eaffe2;
+  --color-on-primary-container: #3f583a;
+  --color-on-primary-fixed: #2d4529;
+  --color-on-primary-fixed-variant: #486244;
+
+  /* ── Secondary ── */
+  --color-secondary: #506076;
+  --color-secondary-dim: #44546a;
+  --color-secondary-container: #d3e4fe;
+  --color-secondary-fixed: #d3e4fe;
+  --color-secondary-fixed-dim: #c5d6f0;
+  --color-on-secondary: #f7f9ff;
+  --color-on-secondary-container: #435368;
+  --color-on-secondary-fixed: #314055;
+  --color-on-secondary-fixed-variant: #4d5d73;
+
+  /* ── Tertiary ── */
+  --color-tertiary: #60622d;
+  --color-tertiary-dim: #545622;
+  --color-tertiary-container: #fdfeb9;
+  --color-tertiary-fixed: #fdfeb9;
+  --color-tertiary-fixed-dim: #eeefac;
+  --color-on-tertiary: #fcfdb8;
+  --color-on-tertiary-container: #60622d;
+  --color-on-tertiary-fixed: #4e501c;
+  --color-on-tertiary-fixed-variant: #6b6d36;
+
+  /* ── Error ── */
+  --color-error: #a73b21;
+  --color-error-dim: #791903;
+  --color-error-container: #fd795a;
+  --color-on-error: #fff7f6;
+  --color-on-error-container: #6e1400;
+
+  /* ── Surface ── */
+  --color-surface: #faf9f6;
+  --color-surface-dim: #d9dbd6;
+  --color-surface-bright: #faf9f6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f4f4f0;
+  --color-surface-container: #eeeeea;
+  --color-surface-container-high: #e7e9e4;
+  --color-surface-container-highest: #e1e3de;
+  --color-surface-variant: #e1e3de;
+  --color-surface-tint: #4c6647;
+
+  /* ── On Surface ── */
+  --color-on-surface: #303330;
+  --color-on-surface-variant: #5d605c;
+  --color-on-background: #303330;
+  --color-background: #faf9f6;
+
+  /* ── Outline ── */
+  --color-outline: #797b78;
+  --color-outline-variant: #b0b3ae;
+
+  /* ── Inverse ── */
+  --color-inverse-surface: #0d0f0d;
+  --color-inverse-on-surface: #9d9d9a;
+  --color-inverse-primary: #d3f1c9;
+
+  /* ── Typography ── */
+  --font-headline: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-label: 'Inter', sans-serif;
+}
+
+/* ── Base Styles ── */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+/* ── Material Symbols ── */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+/* ── Organic Gradient (CTA buttons, hero sections) ── */
+.organic-gradient {
+  background: linear-gradient(135deg, #4c6647 0%, #40593c 50%, #cdebc4 150%);
+}
+
+/* ── Glassmorphism panel ── */
+.glass-panel {
+  background: rgba(250, 249, 246, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── Nutri Progress Ring ── */
+.nutri-progress-ring {
+  transform: rotate(-90deg);
+}
+
+/* ── Chart bar glow ── */
+.chart-bar-glow {
+  box-shadow: 0 0 15px rgba(76, 102, 71, 0.1);
+}
+
+/* ── Botanical Shadow (soft tinted) ── */
+.botanical-shadow {
+  box-shadow: 0 8px 20px rgba(48, 51, 48, 0.05);
+}
+
+/* ── Ghost border (input fallback for a11y) ── */
+.ghost-border {
+  border: 1px solid rgba(176, 179, 174, 0.2);
+}
+
+/* ── Scrollbar styling ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-outline-variant);
+  border-radius: 9999px;
+}
+
+/* ── Toast slide-in animation ── */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
